@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Text to Video Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      gap: 20px;
+      text-align: center;
+    }
+    label {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    input, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+    }
+    input {
+      width: 320px;
+      background: #161b22;
+      color: #e6edf3;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button:hover:enabled {
+      background-color: #0056b3;
+    }
+    button:disabled {
+      background-color: #555;
+      cursor: not-allowed;
+    }
+    video {
+      width: 80%;
+      max-width: 500px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    #actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+  </style>
+  <script src="https://toolnovanext.github.io/scripts/navigation.js" defer></script><script src="https://toolnovanext.github.io/scripts/notification.js" defer></script>
+</head>
+<body>
+
+  <h2>馃幀 AI Text to Video Generator</h2>
+
+  <label for="prompt">Enter a prompt to generate a video:</label>
+  <input type="text" id="prompt" placeholder="e.g. A cat dancing in space" />
+
+  <button id="generateBtn">Generate Video</button>
+
+  <div id="status"></div>
+
+  <video id="videoPlayer" controls autoplay loop hidden></video>
+
+  <div id="actions"></div>
+
+  <script>
+    const generateBtn = document.getElementById("generateBtn");
+    const promptInput = document.getElementById("prompt");
+    const status = document.getElementById("status");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const actions = document.getElementById("actions");
+
+    generateBtn.addEventListener("click", async () => {
+      const prompt = promptInput.value.trim();
+      if (!prompt) {
+        status.textContent = "鈿狅笍 Please enter a prompt first.";
+        return;
+      }
+
+      // Disable button and clear input
+      generateBtn.disabled = true;
+      promptInput.value = "";
+      status.textContent = "馃帹 Generating video... please wait.";
+      videoPlayer.hidden = true;
+      actions.innerHTML = "";
+
+      try {
+        const res = await fetch(`https://yabes-api.pages.dev/api/ai/video/v1?prompt=${encodeURIComponent(prompt)}`);
+        const data = await res.json();
+
+        if (data.success && data.url) {
+          videoPlayer.src = data.url;
+          videoPlayer.hidden = false;
+          status.textContent = "鉁� Video generated successfully!";
+
+          // Add buttons for download and restart
+          const downloadBtn = document.createElement("button");
+          downloadBtn.textContent = "猬囷笍 Download Video";
+          downloadBtn.addEventListener("click", () => {
+            const link = document.createElement("a");
+            link.href = data.url;
+            link.download = "generated_video.mp4";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          });
+
+          const restartBtn = document.createElement("button");
+          restartBtn.textContent = "馃攣 Start Another";
+          restartBtn.addEventListener("click", () => {
+            videoPlayer.hidden = true;
+            status.textContent = "";
+            actions.innerHTML = "";
+            promptInput.value = "";
+            generateBtn.disabled = false;
+            promptInput.focus();
+          });
+
+          actions.appendChild(downloadBtn);
+          actions.appendChild(restartBtn);
+        } else {
+          status.textContent = "鉂� Failed to generate video.";
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "鈿狅笍 Error connecting to the API.";
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
